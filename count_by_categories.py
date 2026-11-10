@@ -67,13 +67,15 @@ INPUT_FILES = [
     # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "May"},
     # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "June"},
     # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "July"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "August"},
+    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "922"},
+    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "930"},
+    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "1030"},
     {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "Today"},
 ]
 
 # Grouping columns, top-to-bottom nesting order, applied to every input.
 GROUP_COLUMNS: Final[list[str]] = [
-    "saltminer.inventory_asset.attributes.appmap.application_owner_mc_2"
+    "MC-2"
 ]
 
 OUTPUT_FILE: Final[Path] = Path("data/output/category_counts.xlsx")
@@ -215,6 +217,68 @@ def categorize_days_past_due(
         return bucket["label"]
 
     return None
+
+
+def count_severity_by_days_bucket(
+    dataframe: pd.DataFrame,
+    severity: str,
+    bucket: DayBucket,
+) -> str:
+    """Count rows matching both severity and a days-past-due bucket.
+
+    The percentage uses the total number of rows in the DataFrame as the
+    denominator, matching the percentages displayed in the scorecard.
+
+    Example:
+        2337 (4.2%)
+    """
+    if SEVERITY_COLUMN is None or DAYS_PAST_DUE_COLUMN is None:
+        return "0 (0.0%)"
+
+    normalized_severity = (
+        dataframe[SEVERITY_COLUMN]
+        .fillna("")
+        .astype(str)
+        .str.strip()
+        .str.casefold()
+    )
+
+    numeric_days = pd.to_numeric(
+        dataframe[DAYS_PAST_DUE_COLUMN],
+        errors="coerce",
+    )
+
+    severity_mask = normalized_severity == severity.strip().casefold()
+
+    days_mask = numeric_days >= bucket["min_days"]
+
+    if bucket["max_days"] is not None:
+        days_mask &= numeric_days <= bucket["max_days"]
+
+    count = int((severity_mask & days_mask).sum())
+    total = len(dataframe)
+    percentage = count / total if total else 0
+
+    return f"{count:,} ({percentage:.1%})"
+
+
+def build_severity_days_table(dataframe: pd.DataFrame) -> pd.DataFrame:
+    """Create the severity-by-days-past-due table for one data sheet."""
+    rows: list[dict[str, str]] = []
+
+    for severity in SEVERITY_LEVELS:
+        row: dict[str, str] = {"Severity": severity}
+
+        for bucket in DAY_BUCKETS:
+            row[bucket["label"]] = count_severity_by_days_bucket(
+                dataframe=dataframe,
+                severity=severity,
+                bucket=bucket,
+            )
+
+        rows.append(row)
+
+    return pd.DataFrame(rows)
 
 
 def _count_row(
@@ -635,6 +699,19 @@ def main() -> None:
     for input_file in INPUT_FILES:
         dataframe = _read_input_file(input_file)
         logger.info(f"  {len(dataframe):,} rows loaded")
+
+        app_inventory = pd.read_excel(r"C:\Users\fbfepde\Downloads\FIG All Apps 2.0_entire FS.xlsx")
+        
+        dataframe = dataframe.merge(
+            app_inventory,
+            how="left",
+            left_on="saltminer.inventory_asset.attributes.appmap.apm_number",
+            right_on="Number",
+        )
+
+        severity_days_df = build_severity_days_table(dataframe)
+
+        logger.info("\n%s", severity_days_df.to_string(index=False),)
 
         report_df = count_by_categories(
             dataframe,

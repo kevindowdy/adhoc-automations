@@ -5,7 +5,7 @@ from typing import Final, Sequence, TypedDict
 
 import pandas as pd
 
-BASE_PATH = Path(r"C:\Users\fbfepde\Documents\Temporary\FIG_Closed_Vulnerabilities")
+BASE_PATH = Path(r"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities")
 
 INPUT_FILES = [
     # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260102.xlsx", "month": "January"},
@@ -17,7 +17,8 @@ INPUT_FILES = [
     # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260701.xlsx", "month": "July"},
     # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260803.xlsx", "month": "August"},
     # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260901.xlsx", "month": "September"},
-    {"filePath": fr"{BASE_PATH}\FIG_Closed_Vulnerabilities_20261013.parquet", "month": "Today"},
+    # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261030.parquet", "month": "10/30/2026"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261105.parquet", "month": "11/5/2026"},
 ]
 
 OUTPUT_FILE = "data/output/filtered_vulnerabilities.xlsx"
@@ -28,7 +29,7 @@ OUTPUT_FILE = "data/output/filtered_vulnerabilities.xlsx"
 """
 FILTERS = {
     # "saltminer.inventory_asset.attributes.appmap.apm_number": ["APM0001026", "APM0001024"],
-    "vulnerability.severity": ["Critical", "High"],
+    # "vulnerability.severity": ["Critical", "High"],
     # "saltminer.attributes.DaysPastDue": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"]
 }
 

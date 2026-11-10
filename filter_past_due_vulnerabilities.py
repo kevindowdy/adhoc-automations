@@ -38,10 +38,13 @@ class InputFile(TypedDict):
     month: str
 
 
-BASE_PATH = fr"C:\Users\fbfepde\Downloads"
+BASE_PATH = fr"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities"
 
 INPUT_FILES: Final[list[InputFile]] = [
-    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260929.xlsx", "month": "Today"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260922.xlsx", "month": "922"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260930.xlsx", "month": "930"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261030.xlsx", "month": "1030"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261105.xlsx", "month": "Today"},
 ]
 
 OUTPUT_FILE: Final[Path] = Path("data/output/past_due_vulnerabilities.xlsx")
