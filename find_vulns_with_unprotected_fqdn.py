@@ -12,13 +12,17 @@ FQDN_DATA_PATH = Path(
 )
 
 OPEN_VULNERABILITIES_PATH = Path(
-    r"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_20261110.parquet"
+    r"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_20261116.parquet"
 
 )
 
 OUTPUT_PATH = Path(
-    r"C:\Users\fbfepde\Downloads\fqdn_sql_injection_vulnerabilities.xlsx"
-)
+    r"C:\Users\fbfepde\Documents\Temporary\SQL Injection Data\SQL_Injection_Vulnerability_Data.xlsx"
+) 
+
+OUTPUT_FILE = Path(
+    r"C:\Users\fbfepde\Documents\Temporary\SQL Injection Data\SQL_Injection_Vulnerability_Data.xlsx"
+) 
 
 
 # ============================================================
@@ -219,21 +223,8 @@ print(
 # 7. Save result
 # ============================================================
 
-OUTPUT_PATH.parent.mkdir(
-    parents=True,
-    exist_ok=True,
-)
-
-result.to_excel(
-    OUTPUT_PATH,
-    index=False,
-)
-
-print()
-print(f"Saved output to:")
-print(OUTPUT_PATH)
-
+print(rf"total: {len(sql_injection_vulnerabilities)}")
 sql_injection_vulnerabilities.to_excel(
-    r"C:\Users\fbfepde\Downloads\sql_injection_vulnerabilities_in_internet_facing_apps.xlsx",
+    OUTPUT_FILE,
     index=False,
 )
