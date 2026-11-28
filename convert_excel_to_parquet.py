@@ -1,36 +1,45 @@
-"""
-Convert today's CSV data to an Excel file named:
-    FIG Open Vulnerabilities_[YYYYMMDD].xlsx
-
-Rename the first worksheet to:
-    FIG Open Vulnerabilities
-"""
 from pathlib import Path
-from datetime import datetime
 import pandas as pd
 
-username = "fbfepde" ## REPLACE WITH USERNAME
+username = "fbfepde"  # REPLACE WITH USERNAME
 
-BASE_PATH = f"C:/Users/{username}/Documents/Temporary/FIG_Suppressed_Vulnerabilities"
+BASE_PATH = Path(
+    f"C:/Users/{username}/Downloads"
+)
 
-FILEPATH = f"{BASE_PATH}/FIG Suppressed Vulnerabilities_20261007.xlsx"
+# Process every Excel and CSV file in the folder
+files = list(BASE_PATH.glob("*.xlsx")) + list(BASE_PATH.glob("*.csv"))
 
-if "xlsx" in FILEPATH:
-    df = pd.read_excel(fr"{FILEPATH}", dtype=str)
-else:
-    df = pd.read_csv(fr"{FILEPATH}", dtype=str)
+for filepath in files:
 
+    print(f"Processing: {filepath.name}")
 
-print(f"Created: {FILEPATH}.xlsx")
+    # Read the file
+    if filepath.suffix.lower() == ".xlsx":
+        df = pd.read_excel(filepath, dtype=str)
+    else:
+        df = pd.read_csv(filepath, dtype=str)
 
-object_cols = df.select_dtypes(include=["object"]).columns
+    # Replace NaN values in object/string columns with ""
+    object_cols = df.select_dtypes(include=["object"]).columns
 
-for col in object_cols:
-    df[col] = df[col].fillna("").astype(str)
+    date_columns = [
+        "saltminer.attributes.Found_Date_Only",
+        "saltminer.attributes.DueDate",
+        "saltminer.attributes.Last_Scan_Date_Only"
+    ]
+    
+    for col in date_columns:
+        df[col] = (
+            pd.to_datetime(df[col], errors="coerce").dt.strftime("%m/%d/%Y").fillna("")
+            )
 
-output_filename = FILEPATH.split(".")[0]
+    for col in object_cols:
+        df[col] = df[col].fillna("").astype(str)
 
-df.to_parquet(fr"{output_filename}.parquet", index=False)
+    # Keep the original filename and replace the extension with .parquet
+    output_filepath = filepath.with_suffix(".parquet")
 
-print(f"Created: {output_filename}.parquet")
+    df.to_parquet(output_filepath, index=False)
 
+    print(f"Created: {output_filepath.name}")

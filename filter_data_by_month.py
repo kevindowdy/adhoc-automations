@@ -4,7 +4,7 @@ import pandas as pd
 # File Paths
 # ============================================================================
 suppressed_file = fr"C:\Users\fbfepde\Documents\Temporary\FIG_Suppressed_Vulnerabilities\FIG Suppressed Vulnerabilities_20261007.parquet"
-closed_file = fr"C:\Users\fbfepde\Documents\Temporary\FIG_Closed_Vulnerabilities\FIG_Closed_Vulnerabilities_20261007.parquet"
+closed_file = fr"C:\Users\fbfepde\Documents\Temporary\FIG_Closed_Vulnerabilities\FIG_Closed_Vulnerabilities_20260901.parquet"
 
 # ============================================================================
 # Open suppressed vulnerabilities
@@ -24,27 +24,27 @@ df_closed["saltminer.attributes.DateClosed"] = pd.to_datetime(df_closed["saltmin
 df_suppressed["Suppressed Date"] = pd.to_datetime(df_suppressed["Suppressed Date"], format="mixed", errors="coerce")
 
 # ============================================================================
-# Get vulnerabilities closed in month of August
+# Get vulnerabilities closed in month of may
 # ============================================================================
-closed_august = df_closed[df_closed["saltminer.attributes.DateClosed"].dt.month == 8]
+closed_may = df_closed[df_closed["saltminer.attributes.DateClosed"].dt.month == 7 & df_closed["saltminer.attributes.DateClosed"].dt.year == 7]
 
 # ============================================================================
-# Get vulnerabilities closed in month of September
+# Get vulnerabilities closed in month of june
 # ============================================================================
-closed_september = df_closed[df_closed["saltminer.attributes.DateClosed"].dt.month == 9]
+closed_june = df_closed[df_closed["saltminer.attributes.DateClosed"].dt.month == 7]
 
 # ============================================================================
-# Get vulnerabilities suppressed in month of August
+# Get vulnerabilities suppressed in month of may
 # ============================================================================
-suppressed_august = df_suppressed[
-    df_suppressed["Suppressed Date"].dt.month == 8
+suppressed_may = df_suppressed[
+    df_suppressed["Suppressed Date"].dt.month == 7
 ]
 
 # ============================================================================
-# Get vulnerabilities suppressed in month of September
+# Get vulnerabilities suppressed in month of june
 # ============================================================================
-suppressed_september = df_suppressed[
-    df_suppressed["Suppressed Date"].dt.month == 9
+suppressed_june = df_suppressed[
+    df_suppressed["Suppressed Date"].dt.month == 7
 ]
 
 # ============================================================================
@@ -60,61 +60,61 @@ combined_df = pd.concat(
 )
 
 # ============================================================================
-# Print vulnerabilities closed or suppressed in August
+# Print vulnerabilities closed or suppressed in may
 # ============================================================================
-august_combined = pd.concat(
-    [closed_august, suppressed_august],
+may_combined = pd.concat(
+    [closed_may, suppressed_may],
     ignore_index=True,
     sort=False
 )
 
-print("\n=== Closed or Suppressed in August ===")
-print(f"Count: {len(august_combined):,}")
+print("\n=== Closed or Suppressed in may ===")
+print(f"Count: {len(may_combined):,}")
 
 # ============================================================================
-# Print vulnerabilities closed or suppressed in September
+# Print vulnerabilities closed or suppressed in june
 # ============================================================================
-september_combined = pd.concat(
-    [closed_september, suppressed_september],
+june_combined = pd.concat(
+    [closed_june, suppressed_june],
     ignore_index=True,
     sort=False
 )
 
-print("\n=== Closed or Suppressed in September ===")
-print(f"Count: {len(september_combined):,}")
+print("\n=== Closed or Suppressed in june ===")
+print(f"Count: {len(june_combined):,}")
 
 # ============================================================================
 # Optional detailed counts
 # ============================================================================
-print("\n--- August ---")
-print(f"Closed:      {len(closed_august):,}")
-print(f"Suppressed:  {len(suppressed_august):,}")
+print("\n--- may ---")
+print(f"Closed:      {len(closed_may):,}")
+print(f"Suppressed:  {len(suppressed_may):,}")
 
-print("\n--- September ---")
-print(f"Closed:      {len(closed_september):,}")
-print(f"Suppressed:  {len(suppressed_september):,}")
+print("\n--- june ---")
+print(f"Closed:      {len(closed_june):,}")
+print(f"Suppressed:  {len(suppressed_june):,}")
 
 
-print("\n=== August Closed Severity ===")
+print("\n=== may Closed Severity ===")
 print(
-    closed_august["vulnerability.severity"]
+    closed_may["vulnerability.severity"]
     .value_counts(dropna=False)
 )
 
-print("\n=== August Suppressed Severity ===")
+print("\n=== may Suppressed Severity ===")
 print(
-    suppressed_august["vulnerability.severity"]
+    suppressed_may["vulnerability.severity"]
     .value_counts(dropna=False)
 )
 
-print("\n=== September Closed Severity ===")
+print("\n=== june Closed Severity ===")
 print(
-    closed_september["vulnerability.severity"]
+    closed_june["vulnerability.severity"]
     .value_counts(dropna=False)
 )
 
-print("\n=== September Suppressed Severity ===")
+print("\n=== june Suppressed Severity ===")
 print(
-    suppressed_september["vulnerability.severity"]
+    suppressed_june["vulnerability.severity"]
     .value_counts(dropna=False)
 )
