@@ -41,10 +41,10 @@ class InputFile(TypedDict):
 BASE_PATH = fr"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities"
 
 INPUT_FILES: Final[list[InputFile]] = [
-    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260922.xlsx", "month": "922"},
-    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260930.xlsx", "month": "930"},
-    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261030.xlsx", "month": "1030"},
-    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261105.xlsx", "month": "Today"},
+    # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260922.xlsx", "month": "922"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260930.parquet", "month": "930"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261130.parquet", "month": "1130"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261203.parquet", "month": "Today"},
 ]
 
 OUTPUT_FILE: Final[Path] = Path("data/output/past_due_vulnerabilities.xlsx")
@@ -137,7 +137,7 @@ def _read_input_file(input_file: InputFile) -> pd.DataFrame:
         )
 
     logger.info(f"Reading '{input_file['month']}' vulnerabilities from {file_path}")
-    return pd.read_excel(file_path)
+    return pd.read_parquet(file_path)
 
 
 def main() -> None:
@@ -176,6 +176,7 @@ def main() -> None:
                 logger.info(
                     f"'{input_file['month']}': "
                     f"{len(past_due_vulnerabilities)} past-due vulnerabilities "
+                    f"{len(dataframe)} total open vulnerabilities "
                     f"-> sheet '{sheet_name}'"
                 )
 

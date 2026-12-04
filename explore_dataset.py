@@ -4,9 +4,20 @@ import pandas as pd
 username = "fbfepde"  # REPLACE WITH USERNAME
 
 FILE_PATH = Path(
-    f"C:/Users/{username}/Downloads/FIG Open Vulnerabilities_20261125.xlsx"
+    f"C:/Users/{username}/Downloads/FS - Infra Vulns_20261130.parquet"
 )
 
-data = pd.read_excel(FILE_PATH)
+# c:\Users\fbfepde\Downloads\on-prem-20261101.parquet
+# c:\Users\fbfepde\Downloads\on-prem-20260201.parquet 
+# c:\Users\fbfepde\Downloads\on-prem-20260301.parquet 
+# c:\Users\fbfepde\Downloads\on-prem-20260401.parquet 
+# c:\Users\fbfepde\Downloads\on-prem-20260501.parquet 
+# c:\Users\fbfepde\Downloads\on-prem-20260601.parquet 
+# c:\Users\fbfepde\Downloads\on-prem-20260701.parquet 
+# c:\Users\fbfepde\Downloads\on-prem-20260801.parquet 
+# c:\Users\fbfepde\Downloads\on-prem-20260901.parquet 
+# c:\Users\fbfepde\Downloads\on-prem-20261001.parquet
 
-print(data.columns)
+data = pd.read_parquet(FILE_PATH)
+
+print(data.columns.tolist())

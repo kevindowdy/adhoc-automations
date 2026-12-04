@@ -18,7 +18,7 @@ INPUT_FILES = [
     # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260803.xlsx", "month": "August"},
     # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260901.xlsx", "month": "September"},
     # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261030.parquet", "month": "10/30/2026"},
-    {"filePath": fr"{BASE_PATH}\FIG_Closed_Vulnerabilities_20261112.parquet", "month": "11/12/2026"},
+    {"filePath": fr"{BASE_PATH}\FIG_Closed_Vulnerabilities_2026120.parquet", "month": "11/12/2026"},
 ]
 
 OUTPUT_FILE = "data/output/filtered_vulnerabilities.xlsx"
@@ -29,9 +29,9 @@ OUTPUT_FILE = "data/output/filtered_vulnerabilities.xlsx"
 """
 FILTERS = {
     # "saltminer.inventory_asset.attributes.appmap.apm_number": ["APM0001026", "APM0001024"],
-    # "vulnerability.severity": ["Critical", "High"],
-    # "saltminer.attributes.DaysPastDue": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"]
-    "saltminer.inventory_asset.attributes.appmap.business_group": ["Issuer Solutions", "Financial Institutions Group"]
+    "vulnerability.severity": ["Critical"],
+    "saltminer.attributes.DaysPastDue": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"]
+    # "saltminer.inventory_asset.attributes.appmap.business_group": ["Issuer Solutions", "Financial Institutions Group"]
 }
 
 
