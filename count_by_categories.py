@@ -60,17 +60,19 @@ class DayBucket(TypedDict):
 # Each entry becomes one sheet (named after ``sheetName``) in OUTPUT_FILE.
 # ``sheetName`` is ignored for CSV/TSV input, which has no sheets to select.
 INPUT_FILES = [
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "January"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "February"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "March"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "April"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "May"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "June"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "July"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "922"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "930"},
-    # {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "1130"},
-    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "Today"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "0102"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "0202"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "0302"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "0401"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "0504"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "0601"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "0701"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "0803"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "0901"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "1001"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "1102"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "1109"},
+    {"filePath": r"data\output\past_due_vulnerabilities.xlsx", "sheetName": "1201"},
 ]
 
 # Grouping columns, top-to-bottom nesting order, applied to every input.

@@ -4,7 +4,7 @@ import pandas as pd
 username = "fbfepde"  # REPLACE WITH USERNAME
 
 FILE_PATH = Path(
-    f"C:/Users/{username}/Downloads/FS - Infra Vulns_20261130.parquet"
+    f"C:/Users/{username}/Downloads/Copy of Strategic Client Platforms_Crown Jewels.parquet"
 )
 
 # c:\Users\fbfepde\Downloads\on-prem-20261101.parquet
@@ -21,3 +21,5 @@ FILE_PATH = Path(
 data = pd.read_parquet(FILE_PATH)
 
 print(data.columns.tolist())
+
+print(len(data))

@@ -10,7 +10,7 @@ month onto its own sheet in a single consolidated workbook. A final
 import logging
 from pathlib import Path
 from typing import Final, TypedDict
-
+import time
 import pandas as pd
 
 # =============================================================================
@@ -38,13 +38,24 @@ class InputFile(TypedDict):
     month: str
 
 
-BASE_PATH = fr"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities"
+# BASE_PATH = fr"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities"
+BASE_PATH = fr"C:\Users\fbfepde\Downloads"
+
 
 INPUT_FILES: Final[list[InputFile]] = [
-    # {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260922.xlsx", "month": "922"},
-    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260930.parquet", "month": "930"},
-    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261130.parquet", "month": "1130"},
-    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261203.parquet", "month": "Today"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260102.parquet", "month": "0102"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260202.parquet", "month": "0202"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260302.parquet", "month": "0302"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260401.parquet", "month": "0401"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260504.parquet", "month": "0504"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260601.parquet", "month": "0601"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260701.parquet", "month": "0701"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260803.parquet", "month": "0803"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20260901.parquet", "month": "0901"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261001.parquet", "month": "1001"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261102.parquet", "month": "1102"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261109.parquet", "month": "1109"},
+    {"filePath": fr"{BASE_PATH}\FIG Open Vulnerabilities_20261201.parquet", "month": "1201"},
 ]
 
 OUTPUT_FILE: Final[Path] = Path("data/output/past_due_vulnerabilities.xlsx")
@@ -197,6 +208,7 @@ def main() -> None:
         temp_output_file.replace(OUTPUT_FILE)
 
     finally:
+        time.sleep(5)
         temp_output_file.unlink(missing_ok=True)
 
     logger.info(f"Wrote consolidated workbook to {OUTPUT_FILE}")

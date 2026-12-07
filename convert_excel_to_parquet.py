@@ -4,14 +4,15 @@ import pandas as pd
 username = "fbfepde"  # REPLACE WITH USERNAME
 
 BASE_PATH = Path(
-    f"C:/Users/{username}/Downloads"
+    f"C:/Users/{username}/Downloads/"
 )
 
 # Process every Excel and CSV file in the folder
 # files = list(BASE_PATH.glob("*.xlsx")) + list(BASE_PATH.glob("*.csv"))
 
+print(BASE_PATH)
 # Process every file with this name 
-files = list(BASE_PATH.glob("FS - Infra Vulns_20261201.xlsx"))
+files = list(BASE_PATH.glob("Copy of Strategic Client Platforms_Crown Jewels.xlsx"))
 
 print(fr"files: {files}")
 

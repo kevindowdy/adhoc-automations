@@ -9,7 +9,7 @@ import pandas as pd
 
 
 OPEN_VULNERABILITIES_PATH = Path(
-    r"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_20261201.parquet"
+    r"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_20261207.parquet"
 
 )
 
@@ -87,7 +87,7 @@ print("RESULT SUMMARY")
 print("=" * 60)
 
 print(
-    f"SQL Injection vulnerabilities and Class 1/Class 2 before APM match: "
+    f"SQL Injection vulnerabilities: "
     f"{len(sql_injection_vulnerabilities):,}"
 )
 

@@ -6,29 +6,34 @@ import pandas as pd
 
 
 
-RIGHT_DATA_PATH = rf"C:\Users\fbfepde\Downloads\FPs for Cognition 1.xlsx"
-LEFT_DATA_PATH = rf"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_20261123.parquet"
+LEFT_DATA_PATH = rf"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_20261207.parquet"
+RIGHT_DATA_PATH = rf"C:\Users\fbfepde\Downloads\Copy of Strategic Client Platforms_Crown Jewels.parquet"
 
 left_data = pd.read_parquet(LEFT_DATA_PATH)
-right_data = pd.read_excel(RIGHT_DATA_PATH)
+right_data = pd.read_parquet(RIGHT_DATA_PATH)
 
-# Create Hash
+print("Left rows:", len(left_data))
+print("Right rows:", len(right_data))
+
+# Create Hash that uniquely identifies specific vulnerabilities 
 left_data["Hash"] = (
     left_data["saltminer.inventory_asset.attributes.appmap.apm_number"].astype(str)
     + left_data["saltminer.asset.version"].astype(str)
     + left_data["saltminer.attributes.issue_instance_id"].astype(str)
 )
 
-# Right-join so every MAP appears even if its Issue ID is not found
-merged = right_data.merge(
-    left_data,
-    left_on="Hash",
-    right_on="Hash",
+merged = left_data.merge(
+    right_data,
+    left_on="saltminer.inventory_asset.attributes.appmap.apm_number",
+    right_on="APM ID",
     how="left",
 )
 
-print("Left rows:", len(left_data))
-print("Right rows:", len(right_data))
+merged = merged[
+    merged["CJ"].isin(
+        ["YES"]
+    )
+].copy()
 
 
 merged.to_excel(fr"C:\Users\fbfepde\Downloads\merged_data.xlsx", index=False)
