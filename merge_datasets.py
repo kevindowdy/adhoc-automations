@@ -7,8 +7,8 @@ import pandas as pd
 
 
 
-left_data = pd.read_excel(rf"C:\Users\fbfepde\Documents\Temporary\Temp\tracked-sql-vulnerabilities-status-as-of-20261211.xlsx")
-right_data = pd.read_excel(rf"C:\Users\fbfepde\Documents\Temporary\SQL Injection Data\OPEN_SQL_Injection_Vulnerability_Data_20261211.xlsx")
+left_data = pd.read_excel(rf"C:\Users\fbfepde\Documents\Temporary\Temp\tracked-sql-vulnerabilities-status-as-of-20261216.xlsx")
+right_data = pd.read_excel(rf"C:\Users\fbfepde\Documents\Temporary\SQL Injection Data\OPEN_SQL_Injection_Vulnerability_Data_20261216.xlsx")
 
 print("Left rows:", len(left_data))
 print("Right rows:", len(right_data))
