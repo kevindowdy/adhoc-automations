@@ -43,22 +43,40 @@ people_data["People Match Key"] = (
 
 
 # --------------------------------------------------
-# Select Columns Needed from People Data
+# Normalize Employee IDs
 # --------------------------------------------------
 
-people_lookup = people_data.loc[
-    people_data["People Match Key"] != "",
-    [
-        "People Match Key",
-        "MC",
-        "MC-1",
-        "MC-2",
-        "MC-3",
-        "Business Group",
-        "Business Division",
-        "Reporting Division"
-    ]
-].drop_duplicates(subset=["People Match Key"])
+people_data["Employee ID Match Key"] = (
+    people_data["Employee ID"]
+    .astype("string")
+    .str.strip()
+    .str.replace(r"\.0$", "", regex=True)
+)
+
+# Extract Employee ID from FEADremoved.com addresses only
+apm_data["Employee ID Match Key"] = (
+    apm_data["Owner Match Key"]
+    .str.extract(
+        r"^(\d+)@feadremoved\.com$",
+        expand=False
+    )
+)
+
+
+# --------------------------------------------------
+# Define Insight Columns
+# --------------------------------------------------
+
+insight_columns = [
+    "MC",
+    "MC-1",
+    "MC-2",
+    "MC-3",
+    "Business Group",
+    "Business Division",
+    "Reporting Division"
+]
+
 
 # --------------------------------------------------
 # Remove *Undefined Values from Insight MC Fields
@@ -71,68 +89,156 @@ insight_mc_columns = [
     "MC-3"
 ]
 
-people_lookup[insight_mc_columns] = (
-    people_lookup[insight_mc_columns]
-    .replace(r"(?i)^\s*\*Undefined\s*$", pd.NA, regex=True)
+people_data[insight_mc_columns] = (
+    people_data[insight_mc_columns]
+    .replace(
+        r"(?i)^\s*\*Undefined\s*$",
+        pd.NA,
+        regex=True
+    )
 )
 
+
 # --------------------------------------------------
-# Add Insight Prefix to People Data Columns
+# Create Email Lookup
 # --------------------------------------------------
 
-people_lookup = people_lookup.rename(
+email_lookup = people_data.loc[
+    people_data["People Match Key"] != "",
+    ["People Match Key"] + insight_columns
+].drop_duplicates(subset=["People Match Key"])
+
+# Add Insight prefix
+email_lookup = email_lookup.rename(
     columns={
         col: f"Insight {col}"
-        for col in people_lookup.columns
-        if col != "People Match Key"
+        for col in insight_columns
     }
 )
 
 
 # --------------------------------------------------
-# Merge People Data into APM Data Using Email
+# Primary Match: Email
 # --------------------------------------------------
 
 apm_data = apm_data.merge(
-    people_lookup,
+    email_lookup,
     left_on="Owner Match Key",
     right_on="People Match Key",
     how="left",
     validate="many_to_one"
 )
 
+# Initialize match status
+apm_data["Match Status"] = "NOT MATCHED"
+
+# Identify email matches
+email_matched = apm_data["People Match Key"].notna()
+
+apm_data.loc[
+    email_matched,
+    "Match Status"
+] = "MATCHED BY EMAIL"
+
 
 # --------------------------------------------------
-# Create Match Status
+# Create Employee ID Lookup
 # --------------------------------------------------
 
-apm_data["Match Status"] = (
-    apm_data["People Match Key"]
-    .notna()
-    .map({
-        True: "MATCHED",
-        False: "NOT MATCHED"
-    })
+employee_lookup = people_data.loc[
+    people_data["Employee ID Match Key"].notna()
+    & (people_data["Employee ID Match Key"] != ""),
+    ["Employee ID Match Key"] + insight_columns
+].drop_duplicates(subset=["Employee ID Match Key"])
+
+# Rename fallback fields
+employee_lookup = employee_lookup.rename(
+    columns={
+        col: f"Fallback {col}"
+        for col in insight_columns
+    }
 )
 
 
 # --------------------------------------------------
-# Generate Summary
+# Fallback Match: Employee ID
+# --------------------------------------------------
+
+apm_data = apm_data.merge(
+    employee_lookup,
+    on="Employee ID Match Key",
+    how="left",
+    validate="many_to_one"
+)
+
+# Identify records eligible for fallback matching
+fallback_matched = (
+    (apm_data["Match Status"] == "NOT MATCHED")
+    & apm_data["Employee ID Match Key"].notna()
+    & apm_data["Employee ID Match Key"].isin(
+        employee_lookup["Employee ID Match Key"]
+    )
+)
+
+# Populate Insight fields using Employee ID fallback
+for col in insight_columns:
+
+    insight_col = f"Insight {col}"
+    fallback_col = f"Fallback {col}"
+
+    apm_data.loc[
+        fallback_matched,
+        insight_col
+    ] = (
+        apm_data.loc[
+            fallback_matched,
+            fallback_col
+        ]
+    )
+
+# Update match status
+apm_data.loc[
+    fallback_matched,
+    "Match Status"
+] = "MATCHED BY EMPLOYEE ID"
+
+# Remove temporary fallback columns
+apm_data = apm_data.drop(
+    columns=[
+        f"Fallback {col}"
+        for col in insight_columns
+    ]
+)
+
+
+# --------------------------------------------------
+# Generate Match Summary
 # --------------------------------------------------
 
 total_apms = len(apm_data)
 
-matched_apms = (
-    apm_data["Match Status"] == "MATCHED"
+matched_by_email = (
+    apm_data["Match Status"] == "MATCHED BY EMAIL"
+).sum()
+
+matched_by_employee_id = (
+    apm_data["Match Status"] == "MATCHED BY EMPLOYEE ID"
 ).sum()
 
 unmatched_apms = (
     apm_data["Match Status"] == "NOT MATCHED"
 ).sum()
 
+matched_apms = (
+    matched_by_email
+    + matched_by_employee_id
+)
+
 print("\n--- Match Summary ---")
 print("Total APMs:", total_apms)
-print("Matched APMs:", matched_apms)
+print("Matched by Email:", matched_by_email)
+print("Matched by Employee ID:", matched_by_employee_id)
+print("Total Matched APMs:", matched_apms)
 print("Unmatched APMs:", unmatched_apms)
 
 
@@ -226,22 +332,47 @@ with pd.ExcelWriter(output_path, engine="openpyxl") as writer:
 
     apm_data[
         [
-            'Division', 'Number', 'AppMap UAID',
-            'Application Class', 'Name',
-            'Install Status', 'Architecture type',
-            'Technology stack', 'Install type',
+            'Division',
+            'Number',
+            'AppMap UAID',
+            'Application Class',
+            'Name',
+            'Install Status',
+            'Architecture type',
+            'Technology stack',
+            'Install type',
             'Cloud Service Provider',
             'Cloud Service Provider Type',
-            'Vendor', 'Business Owner', 'AppOps Owner',
-            'Email.4', 'Application SME',
-            'Support group', 'Exclude from DR Test',
-            'Exclusion Reason', 'Application type', 'Email.2',
-            'Email', 'Active', 'Email.1', 'Email.3',
+            'Vendor',
+            'Business Owner',
+            'AppOps Owner',
+            'Email.4',
+            'Application SME',
+            'Support group',
+            'Exclude from DR Test',
+            'Exclusion Reason',
+            'Application type',
+            'Email.2',
+            'Email',
+            'Active',
+            'Email.1',
+            'Email.3',
             'IT Application owner',
-            'MC-3', 'Insight MC-3',
-            'MC-2', 'Insight MC-2',
-            'MC-1', 'Insight MC-1',
-            'MC', 'Insight MC'
+
+            'Match Status',
+            'Employee ID Match Key',
+
+            'MC-3',
+            'Insight MC-3',
+
+            'MC-2',
+            'Insight MC-2',
+
+            'MC-1',
+            'Insight MC-1',
+
+            'MC',
+            'Insight MC'
         ]
     ].to_excel(
         writer,
@@ -255,12 +386,22 @@ with pd.ExcelWriter(output_path, engine="openpyxl") as writer:
 
     people_data[
         [
-            'Employee ID', 'First Name', 'Last Name',
-            'Employee Status', 'Email', 'Job Title',
-            'Employee Type', 'Manager Name',
-            'MC', 'MC-1', 'MC-2', 'MC-3',
-            'Hired On', 'Business Group',
-            'Business Division', 'Reporting Division'
+            'Employee ID',
+            'First Name',
+            'Last Name',
+            'Employee Status',
+            'Email',
+            'Job Title',
+            'Employee Type',
+            'Manager Name',
+            'MC',
+            'MC-1',
+            'MC-2',
+            'MC-3',
+            'Hired On',
+            'Business Group',
+            'Business Division',
+            'Reporting Division'
         ]
     ].to_excel(
         writer,
@@ -278,6 +419,7 @@ with pd.ExcelWriter(output_path, engine="openpyxl") as writer:
             "Name",
             "IT Application owner",
             "Email",
+            "Employee ID Match Key",
             "Match Status",
 
             "MC-3",
