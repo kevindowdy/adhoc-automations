@@ -1,24 +1,22 @@
 from pathlib import Path
 
 import pandas as pd
-
+import datetime
 
 # ============================================================
 # Configuration
 # ============================================================
 
 
+TODAYS_DATE = datetime.datetime.now().strftime("%Y%m%d")
+
 OPEN_VULNERABILITIES_PATH = Path(
-    r"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_20261207.parquet"
+    rf"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_{TODAYS_DATE}.parquet"
 
 )
 
-OUTPUT_PATH = Path(
-    r"C:\Users\fbfepde\Documents\Temporary\SQL Injection Data\SQL_Injection_Vulnerability_Data.xlsx"
-) 
-
 OUTPUT_FILE = Path(
-    r"C:\Users\fbfepde\Documents\Temporary\SQL Injection Data\SQL_Injection_Vulnerability_Data.xlsx"
+    rf"C:\Users\fbfepde\Documents\Temporary\SQL Injection Data\OPEN_SQL_Injection_Vulnerability_Data_{TODAYS_DATE}.xlsx"
 ) 
 
 # ============================================================

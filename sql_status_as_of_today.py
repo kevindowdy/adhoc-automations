@@ -1,10 +1,15 @@
 import pandas as pd
+import datetime
+
+TODAYS_DATE = datetime.datetime.now().strftime("%Y%m%d")
+
+print(TODAYS_DATE)
 
 # Open parquet data files
-closed_vulnerabilities = pd.read_parquet(rf"C:\Users\fbfepde\Documents\Temporary\FIG_Closed_Vulnerabilities\FIG_Closed_Vulnerabilities_20261207.parquet")
-open_vulnerabilities = pd.read_parquet(rf"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_20261207.parquet")
-suppressed_vulnerabilities = pd.read_csv(rf"C:\Users\fbfepde\Documents\Temporary\FIG_Suppressed_Vulnerabilities\FIG Suppressed Vulnerabilities_20261207.csv")
-latest_tracker = pd.read_excel(rf"C:\Users\fbfepde\Documents\Temporary\SQL Injection Data\OLD_SQL_Injection_Tracker.xlsx", sheet_name="Tracker")
+closed_vulnerabilities = pd.read_parquet(rf"C:\Users\fbfepde\Documents\Temporary\FIG_Closed_Vulnerabilities\FIG_Closed_Vulnerabilities_{TODAYS_DATE}.parquet")
+open_vulnerabilities = pd.read_parquet(rf"C:\Users\fbfepde\Documents\Temporary\FIG_Open_Vulnerabilities\FIG Open Vulnerabilities_{TODAYS_DATE}.parquet")
+suppressed_vulnerabilities = pd.read_csv(rf"C:\Users\fbfepde\Documents\Temporary\FIG_Suppressed_Vulnerabilities\FIG Suppressed Vulnerabilities_{TODAYS_DATE}.csv")
+latest_tracker = pd.read_excel(rf"C:\Users\fbfepde\Documents\Temporary\SQL Injection Data\OLD SQL Injection Vulnerability Tracker.xlsx", sheet_name="Tracker")
 
 # Add status column since missing in open vulnerability data
 open_vulnerabilities["saltminer.attributes.Status"] = "Open"
@@ -31,6 +36,6 @@ latest_tracker = latest_tracker.merge(
 
 # Export selected columns
 latest_tracker[["Hash", "saltminer.attributes.Status"]].to_excel(
-    rf"C:\Users\fbfepde\Documents\Temporary\Temp\status-as-of-20261207.xlsx",
+    rf"C:\Users\fbfepde\Documents\Temporary\Temp\tracked-sql-vulnerabilities-status-as-of-{TODAYS_DATE}.xlsx",
     index=False
 )
