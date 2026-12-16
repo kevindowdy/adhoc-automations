@@ -34,6 +34,12 @@ latest_tracker = latest_tracker.merge(
     how="left"
 )
 
+latest_tracker["saltminer.attributes.Status"] = (
+    latest_tracker["saltminer.attributes.Status"]
+    .replace(r"^\s*$", "Needs Review", regex=True)
+    .fillna("Needs Review")
+)
+
 # Export selected columns
 latest_tracker[["Hash", "saltminer.attributes.Status"]].to_excel(
     rf"C:\Users\fbfepde\Documents\Temporary\Temp\tracked-sql-vulnerabilities-status-as-of-{TODAYS_DATE}.xlsx",
